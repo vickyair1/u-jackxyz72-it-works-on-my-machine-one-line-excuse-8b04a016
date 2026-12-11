@@ -1,17 +1,22 @@
-#!/usr/bin/env python3
-"""Write the entry line to /output/entry.txt."""
+"""Deterministic entrypoint: write the one-line entry to /output/entry.txt."""
 
-import os
+from pathlib import Path
 
-OUTPUT_PATH = "/output/entry.txt"
-ENTRY_LINE = "It works on my machine — I demo from my second monitor, where error toasts render off-screen; the CEO's projector at 9:04 showed all forty."
+TEXT = "It works on my machine — I demo from my second monitor, where error toasts render off-screen; the CEO's projector at 9:04 showed all forty."
+OUTPUT_PATH = Path("/output/entry.txt")
+EXPECTED_CHARS = 139
 
 
-def write_entry():
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTRY_LINE + "\n")
+def write_entry(path: Path = OUTPUT_PATH) -> None:
+    if len(TEXT) != EXPECTED_CHARS:
+        raise ValueError(f"entry must be {EXPECTED_CHARS} chars, got {len(TEXT)}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(TEXT + "\n", encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    write_entry()
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
